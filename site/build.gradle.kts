@@ -15,19 +15,19 @@ kobweb {
     app {
         index {
             faviconPath.set("/icons/favicon.svg")
-            description.set("Powered by Kobweb")
+            description.set("Mukhammadamin Salokhiddinov — Android engineer working in Kotlin and Compose.")
 
             head.add {
-                link(rel = "stylesheet", href = "/fonts/faceInter.css")
-                link(rel = "stylesheet", href = "/fonts/DMSerif.css")
                 link(rel = "preconnect", href = "https://fonts.googleapis.com")
                 link(rel = "preconnect", href = "https://fonts.gstatic.com") {
                     attributes["crossorigin"] = ""
                 }
+                // Industry design system typography: Barlow (body) + Barlow Condensed (headings).
                 link(
-                    href = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&display=swap",
+                    href = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@400;600&display=swap",
                     rel = "stylesheet"
                 )
+                link(rel = "stylesheet", href = "/styles/industry.css")
             }
         }
     }
