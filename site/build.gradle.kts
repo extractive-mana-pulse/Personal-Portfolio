@@ -30,6 +30,22 @@ kobweb {
                 link(rel = "stylesheet", href = "/styles/industry.css")
             }
         }
+
+        export {
+            // A static export can only enumerate concrete routes, so the
+            // `/work/{slug}` pages have to be named. Without this a deep link
+            // to a project 404s at the host before the app ever boots.
+            // Keep in sync with `projects` in data/Projects.kt.
+            listOf(
+                "book-app",
+                "rich-text-editor",
+                "collapsible-chat-thread",
+                "qr-craft",
+                "notemark",
+                "lazy-pizza",
+                "all-in-one",
+            ).forEach { slug -> addExtraRoute("/work/$slug", "work/$slug.html") }
+        }
     }
 }
 
