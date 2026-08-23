@@ -27,7 +27,10 @@ kobweb {
                     href = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@400;600&display=swap",
                     rel = "stylesheet"
                 )
-                link(rel = "stylesheet", href = "/styles/industry.css")
+                // `basePath` is Kobweb's own accessor for site.basePath in conf.yaml
+                // (trailing slash included). Kobweb prefixes the paths it owns — the
+                // favicon and script — but not links added here by hand.
+                link(rel = "stylesheet", href = "${basePath}styles/industry.css")
             }
         }
 
@@ -44,7 +47,7 @@ kobweb {
                 "notemark",
                 "lazy-pizza",
                 "all-in-one",
-            ).forEach { slug -> addExtraRoute("/work/$slug", "work/$slug.html") }
+            ).forEach { slug -> addExtraRoute("/work/$slug") }
         }
     }
 }

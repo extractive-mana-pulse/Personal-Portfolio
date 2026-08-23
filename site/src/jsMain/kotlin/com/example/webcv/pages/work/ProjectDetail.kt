@@ -9,6 +9,7 @@ import com.example.webcv.components.NavItem
 import com.example.webcv.components.PageScaffold
 import com.example.webcv.components.ScrollToTop
 import com.example.webcv.components.TagChip
+import com.example.webcv.components.sitePath
 import com.example.webcv.data.ImageFit
 import com.example.webcv.data.Project
 import com.example.webcv.data.Routes
@@ -84,7 +85,7 @@ private fun ProjectDetail(project: Project) {
                 if (project.imageFit == ImageFit.Contain) classes("contain")
             }) {
                 Corners()
-                Img(src = project.image, alt = project.title)
+                Img(src = sitePath(project.image), alt = project.title)
             }
         }
 

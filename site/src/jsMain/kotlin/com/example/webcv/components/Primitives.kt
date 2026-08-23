@@ -2,6 +2,7 @@ package com.example.webcv.components
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.core.rememberPageContext
+import com.varabyte.kobweb.navigation.BasePath
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Button
@@ -11,6 +12,13 @@ import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 import org.w3c.dom.HTMLAnchorElement
 import org.w3c.dom.HTMLElement
+
+/**
+ * Resolves a site-absolute path against the deployment's base path, so the same
+ * `/icons/x.png` works at the domain root and under a GitHub Pages project
+ * subpath. The router is given un-prefixed routes — it prepends its own.
+ */
+fun sitePath(path: String): String = BasePath.prependTo(path)
 
 /**
  * An in-app link. It stays a real `<a href>` — so middle-click, "open in new
@@ -26,7 +34,7 @@ fun AppLink(
     content: ContentBuilder<HTMLAnchorElement>,
 ) {
     val ctx = rememberPageContext()
-    A(href = href, attrs = {
+    A(href = sitePath(href), attrs = {
         if (classes.isNotEmpty()) classes(*classes)
         if (current) attr("aria-current", "page")
         onClick { evt ->

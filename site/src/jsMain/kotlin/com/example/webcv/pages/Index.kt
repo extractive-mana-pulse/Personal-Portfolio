@@ -7,6 +7,7 @@ import com.example.webcv.components.Kicker
 import com.example.webcv.components.PageScaffold
 import com.example.webcv.components.ProjectCard
 import com.example.webcv.components.ScrollToTop
+import com.example.webcv.components.sitePath
 import com.example.webcv.data.Routes
 import com.example.webcv.data.featuredProjects
 import com.example.webcv.data.projects
@@ -47,7 +48,7 @@ fun HomePage() {
             }
             Div(attrs = { classes("blueprint", "duotone", "hero-portrait") }) {
                 Corners()
-                Img(src = "/icons/resume_picture.jpg", alt = s.brandFull, attrs = {
+                Img(src = sitePath("/icons/resume_picture.jpg"), alt = s.brandFull, attrs = {
                     attr("style", "width:100%;height:100%;object-fit:cover")
                 })
             }

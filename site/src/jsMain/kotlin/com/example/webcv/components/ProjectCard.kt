@@ -30,7 +30,7 @@ fun ProjectCard(project: Project, showMeta: Boolean = true, maxTags: Int = Int.M
             classes("duotone", "p-card-img")
             if (project.imageFit == ImageFit.Contain) classes("contain")
         }) {
-            Img(src = project.image, alt = project.title)
+            Img(src = sitePath(project.image), alt = project.title)
         }
 
         Div(attrs = { classes("p-card-body") }) {

@@ -1,5 +1,9 @@
 site:
   title: "Personal Portfolio"
+  # GitHub Pages serves a project site under /<repo>/, so every route and
+  # asset URL is resolved against this prefix. Clear it if the site ever
+  # moves to a custom domain at the root.
+  basePath: "Personal-Portfolio"
 
 server:
   files:
