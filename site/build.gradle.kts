@@ -15,20 +15,39 @@ kobweb {
     app {
         index {
             faviconPath.set("/icons/favicon.svg")
-            description.set("Powered by Kobweb")
+            description.set("Mukhammadamin Salokhiddinov — Android engineer working in Kotlin and Compose.")
 
             head.add {
-                link(rel = "stylesheet", href = "/fonts/faceInter.css")
-                link(rel = "stylesheet", href = "/fonts/DMSerif.css")
                 link(rel = "preconnect", href = "https://fonts.googleapis.com")
                 link(rel = "preconnect", href = "https://fonts.gstatic.com") {
                     attributes["crossorigin"] = ""
                 }
+                // Industry design system typography: Barlow (body) + Barlow Condensed (headings).
                 link(
-                    href = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&display=swap",
+                    href = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@400;600&display=swap",
                     rel = "stylesheet"
                 )
+                // `basePath` is Kobweb's own accessor for site.basePath in conf.yaml
+                // (trailing slash included). Kobweb prefixes the paths it owns — the
+                // favicon and script — but not links added here by hand.
+                link(rel = "stylesheet", href = "${basePath}styles/industry.css")
             }
+        }
+
+        export {
+            // A static export can only enumerate concrete routes, so the
+            // `/work/{slug}` pages have to be named. Without this a deep link
+            // to a project 404s at the host before the app ever boots.
+            // Keep in sync with `projects` in data/Projects.kt.
+            listOf(
+                "book-app",
+                "rich-text-editor",
+                "collapsible-chat-thread",
+                "qr-craft",
+                "notemark",
+                "lazy-pizza",
+                "all-in-one",
+            ).forEach { slug -> addExtraRoute("/work/$slug") }
         }
     }
 }

@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time. Don't cancel a run mid-publish — let it finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # These are the flags the `kobweb export --layout static` CLI shells out
+      # with; invoking Gradle directly keeps the CLI out of the build entirely.
+      # The export snapshots every route in a headless browser, which Kobweb
+      # downloads through Playwright on first run.
+      - name: Export static site
+        run: >
+          ./gradlew :site:kobwebExport
+          -PkobwebReuseServer=false
+          -PkobwebEnv=DEV
+          -PkobwebRunLayout=FULLSTACK
+          -PkobwebBuildTarget=RELEASE
+          -PkobwebExportLayout=STATIC
+
+      # The export leaves a Kobweb server running; stop it so the job can exit.
+      - name: Stop Kobweb server
+        if: always()
+        run: ./gradlew :site:kobwebStop
+
+      # Pages serves an artifact's contents at the site root, and this is a
+      # project site, so `site.basePath` in .kobweb/conf.yaml must stay in sync
+      # with the repository name.
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/.kobweb/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
