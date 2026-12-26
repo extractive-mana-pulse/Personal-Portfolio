@@ -372,6 +372,10 @@ section { scroll-margin-top: 72px; }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0 } 70% { transform: scale(1.08) } }
 @keyframes tpop { from { opacity: 0; transform: translateY(-6px) } }
 
+/* The diagram no longer fits beside the headline: give it a centred row of its own. */
+@media (max-width: 1080px) {
+  .hero-side { flex-basis: 100%; }
+}
 @media (max-width: 900px) {
   :root { --gutter: 20px; }
   .nav nav { flex-wrap: wrap; padding-block: 10px 0; gap: 0 10px; }
@@ -382,7 +386,6 @@ section { scroll-margin-top: 72px; }
   .about { padding-top: 72px; gap: 36px; }
   .hero { padding-block: 44px 56px; }
   .hero-copy, .case-main, .platforms-copy, .stage, .contact-copy { flex-basis: 100%; }
-  .hero-side { flex-basis: 100%; }
   .group-head { flex-basis: 100%; }
 }
 @media (max-width: 760px) {
