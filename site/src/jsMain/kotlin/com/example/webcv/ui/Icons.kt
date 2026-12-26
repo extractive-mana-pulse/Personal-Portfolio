@@ -5,8 +5,7 @@ import org.jetbrains.compose.web.dom.Span
 import org.w3c.dom.parsing.DOMParser
 
 /**
- * The design's icon set, inlined verbatim so `stroke: currentColor` keeps
- * inheriting the surrounding text colour — something an `<img>` cannot do.
+ * Inline SVG, so `currentColor` keeps inheriting the surrounding text colour.
  *
  * The markup is parsed as `image/svg+xml` rather than assigned through
  * `innerHTML`: an HTML-namespace parse lowercases `viewBox` and produces inert
@@ -16,11 +15,8 @@ import org.w3c.dom.parsing.DOMParser
  * Every string below is a hardcoded constant in this file, never user input.
  */
 @Composable
-private fun Glyph(size: Int, body: String) {
-    val markup = """<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" """ +
-        """viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" """ +
-        """stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">$body</svg>"""
-
+private fun Svg(attributes: String, body: String) {
+    val markup = """<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" $attributes>$body</svg>"""
     Span(attrs = {
         classes("ico")
         ref { host ->
@@ -32,90 +28,65 @@ private fun Glyph(size: Int, body: String) {
     })
 }
 
+@Composable
+private fun Stroke(size: Int, width: Double, body: String) = Svg(
+    """width="$size" height="$size" viewBox="0 0 24 24" fill="none" stroke="currentColor" """ +
+        """stroke-width="$width" stroke-linecap="round" stroke-linejoin="round"""",
+    body,
+)
+
 object Icons {
     @Composable
-    fun Monitor(size: Int = 19) = Glyph(
-        size,
-        """<rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M2 20h20"></path>"""
+    fun Sun() = Stroke(19, 1.8, """<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>""")
+
+    @Composable
+    fun Moon() = Stroke(18, 1.8, """<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>""")
+
+    @Composable
+    fun Close(size: Int = 14) = Stroke(size, 2.4, """<path d="M6 6l12 12M18 6L6 18"/>""")
+
+    @Composable
+    fun Previous() = Stroke(14, 2.4, """<path d="M15 6l-6 6 6 6"/>""")
+
+    @Composable
+    fun Next() = Stroke(14, 2.4, """<path d="M9 6l6 6-6 6"/>""")
+
+    @Composable
+    fun Expand() = Stroke(12, 2.4, """<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>""")
+
+    @Composable
+    fun Check() = Stroke(30, 2.4, """<path d="M5 12.5l4.5 4.5L19 7.5"/>""")
+
+    @Composable
+    fun Plus() = Stroke(20, 2.4, """<path d="M12 5v14M5 12h14"/>""")
+
+    @Composable
+    fun Search() = Stroke(13, 2.6, """<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>""")
+
+    @Composable
+    fun Compose() = Svg(
+        """width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E0A800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"""",
+        """<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>""",
     )
 
     @Composable
-    fun Handshake(size: Int = 19) = Glyph(
-        size,
-        """<path d="m11 17 2 2a1 1 0 1 0 3-3"></path>""" +
-            """<path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"></path>""" +
-            """<path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"></path><path d="M3 4h8"></path>"""
+    fun Quote() = Svg(
+        """width="22" height="22" viewBox="0 0 24 24" fill="currentColor"""",
+        """<path d="M7.2 6C4.9 7.3 3.5 9.6 3.5 12.6V18h6v-6H6.6c0-1.9.9-3.3 2.4-4.2L7.2 6zm10 0c-2.3 1.3-3.7 3.6-3.7 6.6V18h6v-6h-2.9c0-1.9.9-3.3 2.4-4.2L17.2 6z"/>""",
     )
 
     @Composable
-    fun Message(size: Int = 19) = Glyph(
-        size,
-        """<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>"""
+    fun Gmail() = Svg(
+        """width="15" height="15" viewBox="0 0 24 24"""",
+        """<path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>""",
     )
 
     @Composable
-    fun ArrowUpRight(size: Int = 14) = Glyph(
-        size,
-        """<path d="M7 7h10v10"></path><path d="M7 17 17 7"></path>"""
-    )
+    fun Signal() = Svg("""width="12" height="10" viewBox="0 0 12 10"""", """<path d="M0 10h12V0z" fill="currentColor"/>""")
 
     @Composable
-    fun Github(size: Int = 19) = Glyph(
-        size,
-        """<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>""" +
-            """<path d="M9 18c-4.51 2-5-2-7-2"></path>"""
-    )
-
-    @Composable
-    fun LinkedIn(size: Int = 19) = Glyph(
-        size,
-        """<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>""" +
-            """<rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle>"""
-    )
-
-    @Composable
-    fun Medium(size: Int = 19) = Glyph(
-        size,
-        """<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>""" +
-            """<path d="m15 5 4 4"></path>"""
-    )
-
-    @Composable
-    fun Mail(size: Int = 18) = Glyph(
-        size,
-        """<rect width="20" height="16" x="2" y="4" rx="2"></rect>""" +
-            """<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>"""
-    )
-
-    @Composable
-    fun MapPin(size: Int = 18) = Glyph(
-        size,
-        """<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>""" +
-            """<circle cx="12" cy="10" r="3"></circle>"""
-    )
-
-    @Composable
-    fun Send(size: Int = 16) = Glyph(
-        size,
-        """<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>""" +
-            """<path d="m21.854 2.147-10.94 10.939"></path>"""
-    )
-
-    @Composable
-    fun Menu(size: Int = 18) = Glyph(
-        size,
-        """<path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path>"""
-    )
-
-    @Composable
-    fun Close(size: Int = 18) = Glyph(
-        size,
-        """<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>"""
-    )
-
-    @Composable
-    fun ChevronLeft(size: Int = 18) = Glyph(
-        size,
-        """<path d="m15 18-6-6 6-6"></path>"""
+    fun Battery() = Svg(
+        """width="16" height="9" viewBox="0 0 16 9"""",
+        """<rect x=".5" y=".5" width="13" height="8" rx="2" fill="none" stroke="currentColor"/><rect x="2" y="2" width="8" height="5" rx="1" fill="currentColor"/><rect x="14" y="3" width="1.5" height="3" fill="currentColor"/>""",
     )
 }

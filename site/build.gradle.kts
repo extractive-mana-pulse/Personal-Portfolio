@@ -1,5 +1,8 @@
 import com.varabyte.kobweb.gradle.application.util.configAsKobwebApplication
 import kotlinx.html.link
+import kotlinx.html.meta
+import kotlinx.html.script
+import kotlinx.html.unsafe
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -15,39 +18,41 @@ kobweb {
     app {
         index {
             faviconPath.set("/icons/favicon.svg")
-            description.set("Mukhammadamin Salokhiddinov — Android engineer working in Kotlin and Compose.")
+            // Local on purpose: a script-level val cannot be stored in the configuration cache.
+            val siteDescription =
+                "Kotlin Multiplatform developer in Tashkent. I build apps that run on Android, iOS, desktop and the web from one Kotlin codebase."
+            description.set(siteDescription)
 
             head.add {
+                // Restores a saved light theme before first paint, so the page never flashes dark.
+                script {
+                    unsafe { +"try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}" }
+                }
                 link(rel = "preconnect", href = "https://fonts.googleapis.com")
                 link(rel = "preconnect", href = "https://fonts.gstatic.com") {
                     attributes["crossorigin"] = ""
                 }
-                // Industry design system typography: Barlow (body) + Barlow Condensed (headings).
                 link(
-                    href = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@400;600&display=swap",
+                    href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
                     rel = "stylesheet"
                 )
                 // `basePath` is Kobweb's own accessor for site.basePath in conf.yaml
                 // (trailing slash included). Kobweb prefixes the paths it owns — the
                 // favicon and script — but not links added here by hand.
-                link(rel = "stylesheet", href = "${basePath}styles/industry.css")
-            }
-        }
+                link(rel = "stylesheet", href = "${basePath}styles/site.css")
 
-        export {
-            // A static export can only enumerate concrete routes, so the
-            // `/work/{slug}` pages have to be named. Without this a deep link
-            // to a project 404s at the host before the app ever boots.
-            // Keep in sync with `projects` in data/Projects.kt.
-            listOf(
-                "book-app",
-                "rich-text-editor",
-                "collapsible-chat-thread",
-                "qr-craft",
-                "notemark",
-                "lazy-pizza",
-                "all-in-one",
-            ).forEach { slug -> addExtraRoute("/work/$slug") }
+                // Link previews need absolute URLs.
+                val siteUrl = "https://extractive-mana-pulse.github.io/Personal-Portfolio/"
+                mapOf(
+                    "og:type" to "website",
+                    "og:url" to siteUrl,
+                    "og:title" to "Mukhammadamin Salokhiddinov · Kotlin Multiplatform developer",
+                    "og:description" to siteDescription,
+                    "og:image" to "${siteUrl}img/portrait.jpg",
+                ).forEach { (property, value) ->
+                    meta(content = value) { attributes["property"] = property }
+                }
+            }
         }
     }
 }
@@ -61,7 +66,6 @@ kotlin {
             implementation(libs.compose.html.core)
             implementation(libs.kobweb.core)
             implementation(libs.kobweb.silk)
-            implementation(libs.silk.icons.fa)
             implementation(libs.kobwebx.markdown)
             implementation(project(":worker"))
         }

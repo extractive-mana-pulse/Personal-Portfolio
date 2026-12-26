@@ -1,109 +1,70 @@
 package com.example.webcv.pages
 
 import androidx.compose.runtime.Composable
-import com.example.webcv.components.AppLink
-import com.example.webcv.components.Corners
-import com.example.webcv.components.Kicker
-import com.example.webcv.components.PageScaffold
-import com.example.webcv.components.ProjectCard
-import com.example.webcv.components.ScrollToTop
-import com.example.webcv.components.sitePath
-import com.example.webcv.data.Routes
-import com.example.webcv.data.featuredProjects
-import com.example.webcv.data.projects
-import com.example.webcv.i18n.strings
-import com.example.webcv.ui.Icons
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.webcv.components.About
+import com.example.webcv.components.Contact
+import com.example.webcv.components.ContactSheet
+import com.example.webcv.components.Document
+import com.example.webcv.components.DocumentViewer
+import com.example.webcv.components.Experience
+import com.example.webcv.components.Hero
+import com.example.webcv.components.NavBar
+import com.example.webcv.components.Numbers
+import com.example.webcv.components.Platforms
+import com.example.webcv.components.Projects
+import com.example.webcv.data.Platform
+import com.example.webcv.data.Site
 import com.varabyte.kobweb.core.Page
-import org.jetbrains.compose.web.dom.Br
+import kotlinx.browser.document
+import kotlinx.browser.window
 import org.jetbrains.compose.web.dom.Div
-import org.jetbrains.compose.web.dom.H1
-import org.jetbrains.compose.web.dom.H2
-import org.jetbrains.compose.web.dom.Img
-import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Section
-import org.jetbrains.compose.web.dom.Span
-import org.jetbrains.compose.web.dom.Text
+import org.jetbrains.compose.web.dom.Main
 
 @Page
 @Composable
 fun HomePage() {
-    val s = strings
-    ScrollToTop(Routes.HOME)
+    // The hero and the demo share one target; the tools list can jump to a case study.
+    var platform by remember { mutableStateOf(Platform.Android) }
+    var caseStudy by remember { mutableStateOf(0) }
+    var viewing by remember { mutableStateOf<Document?>(null) }
+    var writing by remember { mutableStateOf(false) }
+    val openSheet = { writing = true }
 
-    PageScaffold(active = null, title = "${s.brandFull} — ${s.homeKicker}") {
-        Section(attrs = { classes("hero") }) {
-            Div {
-                Kicker(s.homeKicker)
-                H1 {
-                    // The design breaks the name across two lines at full width.
-                    Text(s.brandFull.substringBeforeLast(' '))
-                    Br()
-                    Text(s.brandFull.substringAfterLast(' '))
-                }
-                P(attrs = { classes("hero-lede") }) { Text(s.homeLede) }
-                Div(attrs = { classes("hero-cta") }) {
-                    AppLink(Routes.WORK, "btn", "btn-primary", "btn-lg") { Text(s.homeViewWork) }
-                    AppLink(Routes.RESUME, "btn", "btn-secondary", "btn-lg") { Text(s.homeViewResume) }
-                }
-            }
-            Div(attrs = { classes("blueprint", "duotone", "hero-portrait") }) {
-                Corners()
-                Img(src = sitePath("/icons/resume_picture.jpg"), alt = s.brandFull, attrs = {
-                    attr("style", "width:100%;height:100%;object-fit:cover")
-                })
-            }
-        }
-
-        Div(attrs = { classes("stats") }) {
-            Stat(s.statExperience, s.statExperienceValue, tabular = true)
-            Stat(s.statStack, s.statStackValue)
-            Stat(s.statBasedIn, s.statBasedInValue)
-            Stat(s.statStatus, s.statStatusValue, accent = true)
-        }
-
-        Div(attrs = { classes("bullets") }) {
-            Bullet({ Icons.Monitor() }) { Text(s.bulletBuilding) }
-            Bullet({ Icons.Handshake() }) { Text(s.bulletCollaborate) }
-            Bullet({ Icons.Message() }) {
-                Text(s.bulletQuestionsPrefix)
-                AppLink(Routes.CONTACT) { Text(s.bulletQuestionsLink) }
-                Text(".")
-            }
-        }
-
-        Section(attrs = { classes("sec") }) {
-            Div(attrs = { classes("sec-head") }) {
-                H2 { Text(s.selectedWork) }
-                AppLink(Routes.WORK, attrs = {
-                    attr("style", "font-size:14px;display:inline-flex;align-items:center;gap:6px")
-                }) {
-                    Text(s.allProjects(projects.size))
-                    Icons.ArrowUpRight()
-                }
-            }
-            Div(attrs = { classes("grid-work") }) {
-                featuredProjects.forEach { ProjectCard(it, showMeta = false, maxTags = 2) }
+    LaunchedEffect(Unit) {
+        document.title = Site.TITLE
+        // The browser looked for the fragment before the page was composed, so look again.
+        // Two frames later, because the router resets the scroll position after composing.
+        window.requestAnimationFrame {
+            window.requestAnimationFrame {
+                val target = document.getElementById(window.location.hash.removePrefix("#"))
+                target?.asDynamic()?.scrollIntoView(js("({ behavior: 'instant' })"))
             }
         }
     }
-}
 
-@Composable
-private fun Stat(label: String, value: String, tabular: Boolean = false, accent: Boolean = false) {
-    Div(attrs = { classes("stat") }) {
-        Div(attrs = { classes("stat-k") }) { Text(label) }
-        Div(attrs = {
-            classes("stat-v")
-            if (tabular) classes("tnum")
-            if (accent) attr("style", "color:var(--color-accent-700)")
-        }) { Text(value) }
-    }
-}
-
-@Composable
-private fun Bullet(icon: @Composable () -> Unit, copy: @Composable () -> Unit) {
-    Div(attrs = { classes("bullet") }) {
-        Span(attrs = { classes("bullet-ic") }) { icon() }
-        Span { copy() }
+    Div({ classes("pf") }) {
+        Div({ if (viewing != null || writing) attr("inert", "") }) {
+            NavBar()
+            Main {
+                Hero(platform, { platform = it }, openSheet)
+                Numbers()
+                About()
+                Projects(caseStudy) { caseStudy = it }
+                Platforms(platform) { platform = it }
+                Experience(
+                    onOpen = { viewing = it },
+                    onAsk = openSheet,
+                    onUsage = { usage -> usage.caseStudy?.let { caseStudy = it } },
+                )
+                Contact(openSheet)
+            }
+        }
+        viewing?.let { DocumentViewer(it, onShow = { next -> viewing = next }, onClose = { viewing = null }) }
+        if (writing) ContactSheet(onClose = { writing = false })
     }
 }

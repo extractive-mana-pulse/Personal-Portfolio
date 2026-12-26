@@ -1,47 +1,47 @@
 package com.example.webcv.pages
 
 import androidx.compose.runtime.Composable
-import com.example.webcv.components.AppLink
-import com.example.webcv.components.Corners
-import com.example.webcv.components.Kicker
-import com.example.webcv.components.PageScaffold
-import com.example.webcv.data.Routes
-import com.example.webcv.i18n.strings
+import androidx.compose.runtime.LaunchedEffect
+import com.example.webcv.data.Section
+import com.example.webcv.data.Site
 import com.varabyte.kobweb.core.Page
+import com.varabyte.kobweb.navigation.BasePath
+import kotlinx.browser.document
+import kotlinx.browser.window
+import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H1
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Text
 
+/** The site used to be several pages. Their addresses now lead to the matching section. */
+private val movedPages = mapOf(
+    "work" to Section.Projects,
+    "resume" to Section.Experience,
+    "writing" to Section.Contact,
+    "contact" to Section.Contact,
+)
+
 @Page("404")
 @Composable
 fun NotFoundPage() = NotFoundContent()
 
-/**
- * Also rendered in place when a `/work/{slug}` route names a project that does
- * not exist, so a bad deep link lands on the design's 404 rather than a blank.
- */
 @Composable
 fun NotFoundContent() {
-    val s = strings
+    val home = BasePath.prependTo("/")
 
-    PageScaffold(active = null, title = "404 — ${s.brandFull}") {
-        Div(attrs = { classes("nf") }) {
-            Div(attrs = { classes("nf-copy") }) {
-                Kicker(s.notFoundKicker)
-                H1 { Text(s.notFoundTitle) }
-                P { Text(s.notFoundBody) }
-                Div(attrs = { classes("nf-cta") }) {
-                    AppLink(Routes.WORK, "btn", "btn-primary", "btn-lg") { Text(s.notFoundBackToWork) }
-                    AppLink(Routes.HOME, "btn", "btn-secondary", "btn-lg") { Text(s.notFoundHome) }
-                }
-            }
-            Div(attrs = { classes("nf-plate") }) {
-                Div(attrs = { classes("blueprint", "nf-num") }) {
-                    Corners()
-                    Text("404")
-                }
-            }
+    LaunchedEffect(Unit) {
+        document.title = "Page not found · ${Site.NAME}"
+        val page = window.location.pathname.removePrefix(home).substringBefore('/')
+        movedPages[page]?.let { window.location.replace("$home#${it.id}") }
+    }
+
+    Div({ classes("pf") }) {
+        Div({ classes("nf", "wrap") }) {
+            P({ classes("kicker") }) { Text("Error 404") }
+            H1 { Text("Nothing at this address.") }
+            P({ classes("hero-lede") }) { Text("The page moved, or the link was wrong to begin with.") }
+            A(home, { classes("btn", "primary") }) { Text("Go to the portfolio") }
         }
     }
 }
