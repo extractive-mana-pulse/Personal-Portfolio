@@ -29,7 +29,6 @@ private val clinic = Usage("Clinic payroll", Logo("korean-dental-clinic.png"), c
 private val health = Usage("Health monitoring", Logo("masterbek.png", background = "#1E3A8A"), caseStudy = 1)
 private val maxus = Usage("Maxus Cloud Play", Logo("maxus-cloud.png"), MAXUS_FIGMA)
 private val eDrive = Usage("E-Drive", Logo(mono = "ED", background = "#A10DB8"))
-private val oldSite = Usage("My old portfolio", Logo("kobweb.png"), "https://extractive-mana-pulse.github.io/")
 private val claudeCert = Usage("Claude Code in Action", Logo("anthropic.png"), section = Section.Experience)
 
 private fun icon(file: String) = Logo(file, inset = true)
@@ -42,7 +41,7 @@ val toolGroups = listOf(
             Tool(DEFAULT_TOOL, Logo("kotlin.png"), "One codebase for the clinic payroll app on desktop and Android, and for E-Drive across platforms.", listOf(clinic, eDrive)),
             Tool("Java", Logo("java.png"), "Where I started: a desktop e-shop app at university."),
             Tool("Android SDK", icon("android.svg"), "Camera and ML Kit barcode scanning in QrCraft, home screen widgets with Glance in All In One.", listOf(qrCraft, allInOne)),
-            Tool("Kobweb", Logo("kobweb.png"), "Compose for the web. My portfolio site is built with it.", listOf(oldSite)),
+            Tool("Kobweb", Logo("kobweb.png"), "Compose for the web. This site is built with it."),
         ),
     ),
     ToolGroup(
