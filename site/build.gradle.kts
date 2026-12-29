@@ -16,6 +16,14 @@ version = "1.0-SNAPSHOT"
 
 kobweb {
     app {
+        export {
+            // The project pages share one dynamic route, which the export cannot enumerate.
+            // Keep in sync with the slugs in data/ProjectPages.kt.
+            listOf(
+                "green-light-eld", "maxus-cloud-play", "qrcraft", "rich-text-editor",
+                "collapsible-chat-thread", "lazy-pizza", "all-in-one", "e-drive",
+            ).forEach { addExtraRoute("/projects/$it", "projects/$it.html") }
+        }
         index {
             faviconPath.set("/icons/favicon.svg")
             // Local on purpose: a script-level val cannot be stored in the configuration cache.

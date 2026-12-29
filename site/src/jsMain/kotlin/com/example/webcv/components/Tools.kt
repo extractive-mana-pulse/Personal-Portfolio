@@ -40,7 +40,7 @@ fun Tools(onAsk: () -> Unit, onUsage: (Usage) -> Unit) {
                         group.tools.forEach { tool ->
                             val on = tool.name == selected
                             Btn("tchip", pressed = on, onClick = { selected = if (on) null else tool.name }) {
-                                ToolLogo(tool)
+                                LogoTile(tool.logo)
                                 Text(tool.name)
                                 if (tool.usedIn.isNotEmpty()) Mono("×${tool.usedIn.size}")
                             }
@@ -57,15 +57,10 @@ fun Tools(onAsk: () -> Unit, onUsage: (Usage) -> Unit) {
 }
 
 @Composable
-private fun ToolLogo(tool: Tool) {
-    if (tool.logo != null) LogoTile(tool.logo) else Span({ classes("tile", "blank") })
-}
-
-@Composable
 private fun ToolDetail(tool: Tool, onClose: () -> Unit, onAsk: () -> Unit, onUsage: (Usage) -> Unit) {
     Div({ classes("tool-detail") }) {
         Div {
-            ToolLogo(tool)
+            LogoTile(tool.logo)
             Span { Text(tool.name) }
             Btn("icon-btn", label = "Close details", onClick = onClose) { Icons.Close(12) }
         }

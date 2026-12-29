@@ -11,9 +11,9 @@ import com.example.webcv.data.Section
 import com.example.webcv.data.Site
 import com.example.webcv.ui.Icons
 import com.example.webcv.ui.Theme
+import com.varabyte.kobweb.core.rememberPageContext
 import kotlinx.browser.document
 import kotlinx.browser.window
-import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Nav
 import org.jetbrains.compose.web.dom.Span
@@ -23,6 +23,7 @@ import org.w3c.dom.events.Event
 
 @Composable
 fun NavBar() {
+    val router = rememberPageContext().router
     val active = rememberActiveSection()
 
     // On a phone the links scroll sideways: keep the current one in view.
@@ -34,12 +35,8 @@ fun NavBar() {
 
     Div({ classes("nav") }) {
         Nav({ classes("wrap") }) {
-            A("#top", {
-                classes("brand")
-                onClick {
-                    it.preventDefault()
-                    scrollToId("top")
-                }
+            InternalLink("/", "brand", onNavigate = {
+                if (document.getElementById("top") != null) scrollToId("top") else router.navigateTo("/")
             }) {
                 Span({ classes("brand-mark"); attr("aria-hidden", "true") }) { Text("MS") }
                 Text(Site.NAME)
@@ -61,7 +58,7 @@ fun NavBar() {
     }
 }
 
-/** The last section whose top has passed the upper third of the viewport. */
+/** The last section whose top has passed the upper third of the viewport; none on a project page. */
 @Composable
 private fun rememberActiveSection(): Section? {
     var active by remember { mutableStateOf<Section?>(null) }
@@ -70,7 +67,7 @@ private fun rememberActiveSection(): Section? {
             val root = document.documentElement
             val atBottom = root != null && window.innerHeight + window.scrollY >= root.scrollHeight - 2
             active = if (atBottom && window.scrollY > 0) {
-                Section.entries.last()
+                Section.entries.last().takeIf { document.getElementById(it.id) != null }
             } else {
                 Section.entries.lastOrNull {
                     val top = document.getElementById(it.id)?.getBoundingClientRect()?.top

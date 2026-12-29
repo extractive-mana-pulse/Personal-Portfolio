@@ -8,22 +8,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.webcv.components.About
 import com.example.webcv.components.Contact
-import com.example.webcv.components.ContactSheet
-import com.example.webcv.components.Document
-import com.example.webcv.components.DocumentViewer
 import com.example.webcv.components.Experience
 import com.example.webcv.components.Hero
-import com.example.webcv.components.NavBar
 import com.example.webcv.components.Numbers
 import com.example.webcv.components.Platforms
 import com.example.webcv.components.Projects
+import com.example.webcv.components.Shell
 import com.example.webcv.data.Platform
 import com.example.webcv.data.Site
 import com.varabyte.kobweb.core.Page
 import kotlinx.browser.document
 import kotlinx.browser.window
-import org.jetbrains.compose.web.dom.Div
-import org.jetbrains.compose.web.dom.Main
 
 @Page
 @Composable
@@ -31,9 +26,6 @@ fun HomePage() {
     // The hero and the demo share one target; the tools list can jump to a case study.
     var platform by remember { mutableStateOf(Platform.Android) }
     var caseStudy by remember { mutableStateOf(0) }
-    var viewing by remember { mutableStateOf<Document?>(null) }
-    var writing by remember { mutableStateOf(false) }
-    val openSheet = { writing = true }
 
     LaunchedEffect(Unit) {
         document.title = Site.TITLE
@@ -47,24 +39,17 @@ fun HomePage() {
         }
     }
 
-    Div({ classes("pf") }) {
-        Div({ if (viewing != null || writing) attr("inert", "") }) {
-            NavBar()
-            Main {
-                Hero(platform, { platform = it }, openSheet)
-                Numbers()
-                About()
-                Projects(caseStudy) { caseStudy = it }
-                Platforms(platform) { platform = it }
-                Experience(
-                    onOpen = { viewing = it },
-                    onAsk = openSheet,
-                    onUsage = { usage -> usage.caseStudy?.let { caseStudy = it } },
-                )
-                Contact(openSheet)
-            }
-        }
-        viewing?.let { DocumentViewer(it, onShow = { next -> viewing = next }, onClose = { viewing = null }) }
-        if (writing) ContactSheet(onClose = { writing = false })
+    Shell { onOpen, onContact ->
+        Hero(platform, { platform = it }, onContact)
+        Numbers()
+        About()
+        Projects(caseStudy) { caseStudy = it }
+        Platforms(platform) { platform = it }
+        Experience(
+            onOpen = onOpen,
+            onAsk = onContact,
+            onUsage = { usage -> usage.caseStudy?.let { caseStudy = it } },
+        )
+        Contact(onContact)
     }
 }

@@ -215,11 +215,7 @@ fun ContactSheet(onClose: () -> Unit) {
                 Text("Prefer email? ")
                 A(Site.MAILTO) { Text(Site.EMAIL) }
             }
-            Btn(onClick = {
-                val clipboard = window.navigator.asDynamic().clipboard
-                // Undefined outside a secure context; the address is still there to select.
-                if (clipboard != null) clipboard.writeText(Site.EMAIL).then({ _: dynamic -> copied = true }, { _: dynamic -> })
-            }) { Text(if (copied) "Copied" else "Copy address") }
+            Btn(onClick = { copyToClipboard(Site.EMAIL) { copied = true } }) { Text(if (copied) "Copied" else "Copy address") }
         }
     }
 }

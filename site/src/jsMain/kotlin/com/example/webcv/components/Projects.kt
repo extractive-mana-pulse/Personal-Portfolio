@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import com.example.webcv.data.CaseStudy
 import com.example.webcv.data.Section
 import com.example.webcv.data.caseStudies
-import com.example.webcv.data.smallProjects
+import com.example.webcv.data.projectPages
 import org.jetbrains.compose.web.dom.B
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H2
@@ -22,7 +22,7 @@ fun Projects(selected: Int, onSelect: (Int) -> Unit) {
     Section({ id(Section.Projects.id); classes("projects", "section", "wrap") }) {
         Div({ classes("section-head") }) {
             H2 { Text("Featured projects") }
-            Span { Text("From a clinic's payroll system to an open-source notes app.") }
+            Span { Text("From a clinic's payroll system to open-source Compose libraries.") }
         }
         Div({ classes("tabs"); attr("role", "group"); attr("aria-label", "Projects") }) {
             caseStudies.forEachIndexed { index, case ->
@@ -40,18 +40,23 @@ fun Projects(selected: Int, onSelect: (Int) -> Unit) {
         Div({ classes("more") }) {
             P { Text("More of my work") }
             Div({ classes("cards") }) {
-                smallProjects.forEach { project ->
+                projectPages.forEach { project ->
                     Div({ classes("card", "lift") }) {
                         Div({ classes("card-top") }) {
                             LogoTile(project.logo)
                             Div {
-                                B { Text(project.title) }
-                                Span({ classes("muted") }) { Text(project.description) }
+                                // The link stretches over the whole card; the chips below sit above it.
+                                ProjectLink(project, "card-link") { Text(project.title) }
+                                Span({ classes("muted") }) { Text(project.card) }
                             }
                         }
                         Div({ classes("row") }) {
                             project.links.forEach { LinkChip(it) }
                             if (project.links.isEmpty()) Span({ classes("muted") }) { Text(project.note) }
+                        }
+                        Span({ classes("card-go"); attr("aria-hidden", "true") }) {
+                            Text(if (project.demo != null) "Open project and try it" else "Open project")
+                            Span { Text("→") }
                         }
                     }
                 }

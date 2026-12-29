@@ -11,7 +11,7 @@ data class Usage(
 
 data class Tool(
     val name: String,
-    val logo: Logo? = null,
+    val logo: Logo,
     val note: String? = null,
     val usedIn: List<Usage> = emptyList(),
 )
@@ -52,18 +52,18 @@ val toolGroups = listOf(
             Tool("XML layouts", Logo("xml.png"), "View-based screens alongside Compose in All In One.", listOf(allInOne)),
             Tool("Figma", Logo("figma.png"), "I designed the Maxus Cloud Play launcher and web UI in Figma.", listOf(maxus)),
             Tool("Coil", icon("coil.svg"), "Image loading in QrCraft, Lazy Pizza and All In One, with SVG and OkHttp support.", listOf(qrCraft, lazyPizza, allInOne)),
-            Tool("Glide"),
+            Tool("Glide", Logo("glide.png")),
         ),
     ),
     ToolGroup(
         "Data and networking",
         listOf(
-            Tool("Ktor", note = "Network client in NoteMark and Lazy Pizza, with auth and token refresh in NoteMark.", usedIn = listOf(noteMark, lazyPizza)),
+            Tool("Ktor", icon("ktor.svg"), note = "Network client in NoteMark and Lazy Pizza, with auth and token refresh in NoteMark.", usedIn = listOf(noteMark, lazyPizza)),
             Tool("Retrofit", icon("square.svg"), "REST client in All In One, with Gson converters.", listOf(allInOne)),
             Tool("OkHttp", icon("square.svg"), "Logging interceptor in All In One, and the engine under Ktor in Lazy Pizza.", listOf(allInOne, lazyPizza)),
-            Tool("REST", note = "NoteMark talks to a REST API that I host for my students.", usedIn = listOf(noteMark)),
+            Tool("REST", Logo("rest.png"), note = "NoteMark talks to a REST API that I host for my students.", usedIn = listOf(noteMark)),
             Tool("Apollo GraphQL", icon("apollo.svg")),
-            Tool("Room", note = "Local database and single source of truth in NoteMark, QrCraft, Lazy Pizza and All In One.", usedIn = listOf(noteMark, qrCraft, lazyPizza, allInOne)),
+            Tool("Room", icon("android.svg"), note = "Local database and single source of truth in NoteMark, QrCraft, Lazy Pizza and All In One.", usedIn = listOf(noteMark, qrCraft, lazyPizza, allInOne)),
             Tool("SQLite", icon("sqlite.svg")),
             Tool("PostgreSQL", icon("postgres.svg")),
             Tool("Firebase", icon("firebase.svg"), "Auth, Firestore and Storage in All In One, Firestore in Lazy Pizza.", listOf(allInOne, lazyPizza)),
@@ -72,12 +72,12 @@ val toolGroups = listOf(
     ToolGroup(
         "Architecture",
         listOf(
-            Tool("Clean architecture", note = "Data, domain and presentation layers in every feature module, and the basis of the health app re-architecture.", usedIn = listOf(health, noteMark, lazyPizza)),
-            Tool("Offline-first", note = "NoteMark keeps working offline: Room first, edits queued for sync.", usedIn = listOf(noteMark)),
-            Tool("Modularization", note = "Feature modules with Gradle convention plugins in every repo; All In One has over 40 modules.", usedIn = listOf(health, allInOne, lazyPizza)),
-            Tool("Hilt", note = "Dependency injection in NoteMark and All In One.", usedIn = listOf(noteMark, allInOne)),
-            Tool("Koin", note = "Lighter dependency injection in QrCraft and Lazy Pizza.", usedIn = listOf(qrCraft, lazyPizza)),
-            Tool("Coroutines", note = "Async work and Flow in every Kotlin project here.", usedIn = listOf(noteMark, qrCraft, lazyPizza)),
+            Tool("Clean architecture", icon("android.svg"), note = "Data, domain and presentation layers in every feature module, and the basis of the health app re-architecture.", usedIn = listOf(health, noteMark, lazyPizza)),
+            Tool("Offline-first", icon("offline.png"), note = "NoteMark keeps working offline: Room first, edits queued for sync.", usedIn = listOf(noteMark)),
+            Tool("Modularization", icon("android.svg"), note = "Feature modules with Gradle convention plugins in every repo; All In One has over 40 modules.", usedIn = listOf(health, allInOne, lazyPizza)),
+            Tool("Hilt", icon("android.svg"), note = "Dependency injection in NoteMark and All In One.", usedIn = listOf(noteMark, allInOne)),
+            Tool("Koin", Logo("koin.png"), note = "Lighter dependency injection in QrCraft and Lazy Pizza.", usedIn = listOf(qrCraft, lazyPizza)),
+            Tool("Coroutines", Logo("kotlin.png"), note = "Async work and Flow in every Kotlin project here.", usedIn = listOf(noteMark, qrCraft, lazyPizza)),
         ),
     ),
     ToolGroup(
@@ -88,7 +88,7 @@ val toolGroups = listOf(
             Tool("GitLab", icon("gitlab.svg")),
             Tool("CI/CD", icon("github-actions.svg"), "Lazy Pizza builds an APK and a GitHub release on every version tag.", listOf(lazyPizza)),
             Tool("Docker", icon("docker.svg")),
-            Tool("Agile"),
+            Tool("Agile", Logo("agile.png")),
         ),
     ),
     ToolGroup(

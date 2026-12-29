@@ -13,16 +13,7 @@ data class CaseStudy(
     val links: List<Link> = emptyList(),
 )
 
-data class SmallProject(
-    val title: String,
-    val description: String,
-    val logo: Logo,
-    val links: List<Link> = emptyList(),
-    /** Shown in place of links when there are none. */
-    val note: String = "",
-)
-
-private fun github(repo: String) = Link("GitHub", "${Site.GITHUB}/$repo", Logo("github.svg", inset = true))
+internal fun github(repo: String) = Link("GitHub", "${Site.GITHUB}/$repo", Logo("github.svg", inset = true))
 
 const val MAXUS_FIGMA =
     "https://www.figma.com/design/jxM8oecA1GBfEd86fVvK2i/Maxus-Cloud-%E2%80%94-UI-Design?node-id=73-2"
@@ -100,28 +91,4 @@ val caseStudies = listOf(
         result = "Public roadmap on GitHub",
         links = listOf(github("NoteMark")),
     ),
-)
-
-val smallProjects = listOf(
-    SmallProject(
-        "Green Light ELD", "Code review · fleet logging app", Logo("green-light.png"),
-        links = listOf(
-            Link("App Store", "https://apps.apple.com/us/app/green-light-eld/id6447497093", Logo("appstore.svg", inset = true)),
-            Link("Google Play", "https://play.google.com/store/search?q=green%20light%20eld&c=apps&hl=en", Logo("google-play.svg", inset = true)),
-            Link("Website", "https://greenlighteld.com/", Logo("green-light.png")),
-        ),
-    ),
-    SmallProject(
-        "Maxus Cloud Play", "Figma · game launcher and web UI", Logo("maxus-cloud.png"),
-        links = listOf(
-            Link("maxsuscloud.uz", "https://maxsuscloud.uz/", Logo("maxus-cloud.png")),
-            Link("Figma", MAXUS_FIGMA, Logo("figma.png")),
-        ),
-    ),
-    SmallProject("QrCraft", "Android · QR scanner and generator", Logo("qr-craft.png"), listOf(github("Qr-Craft"))),
-    SmallProject("Rich Text Editor", "Android · Compose editor", Logo("rich-text-editor.png"), listOf(github("RichTextEditor"))),
-    SmallProject("Collapsible Chat Thread", "Android · Compose component", Logo("chat-thread.jpg"), listOf(github("Collapsible-Chat-Thread"))),
-    SmallProject("Lazy Pizza", "Android · food ordering app", Logo("lazy-pizza.png"), listOf(github("LazyPizza"))),
-    SmallProject("All In One", "Android · multi-feature app", Logo(mono = "A1", background = "#7F52FF"), listOf(github("All-In-One"))),
-    SmallProject("E-Drive", "MSc project · cross-platform, AI analysis", Logo(mono = "ED", background = "#A10DB8"), note = "University project"),
 )

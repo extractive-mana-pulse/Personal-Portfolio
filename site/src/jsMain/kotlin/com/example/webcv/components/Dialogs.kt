@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import com.example.webcv.data.Certificate
 import com.example.webcv.data.Letter
 import com.example.webcv.data.Logo
+import com.example.webcv.data.ProjectPage
 import com.example.webcv.data.Site
 import com.example.webcv.data.certificates
 import com.example.webcv.ui.Icons
@@ -28,6 +29,7 @@ import org.w3c.dom.events.KeyboardEvent
 sealed interface Document {
     data class Cert(val index: Int) : Document
     data object Recommendation : Document
+    data class Screenshot(val project: ProjectPage, val index: Int) : Document
 }
 
 /**
@@ -75,13 +77,14 @@ fun DocumentViewer(shown: Document, onShow: (Document) -> Unit, onClose: () -> U
     when (shown) {
         is Document.Cert -> CertificateViewer(shown.index, { onShow(Document.Cert(it)) }, onClose)
         Document.Recommendation -> LetterViewer(onClose)
+        is Document.Screenshot -> ScreenshotViewer(shown.project, shown.index, { onShow(shown.copy(index = it)) }, onClose)
     }
 }
 
 @Composable
-private fun ViewerHead(logo: String, title: String, subtitle: String, onClose: () -> Unit, controls: @Composable () -> Unit) {
+private fun ViewerHead(logo: Logo, title: String, subtitle: String, onClose: () -> Unit, controls: @Composable () -> Unit) {
     Div({ classes("v-head") }) {
-        LogoTile(Logo(logo))
+        LogoTile(logo)
         Div({ classes("v-title") }) {
             Text(title)
             Small { Text(subtitle) }
@@ -92,6 +95,12 @@ private fun ViewerHead(logo: String, title: String, subtitle: String, onClose: (
 }
 
 @Composable
+private fun StepButtons(what: String, step: (Int) -> Unit) = Div({ classes("v-nav") }) {
+    Btn("icon-btn", label = "Previous $what", onClick = { step(-1) }) { Icons.Previous() }
+    Btn("icon-btn", label = "Next $what", onClick = { step(1) }) { Icons.Next() }
+}
+
+@Composable
 private fun CertificateViewer(index: Int, onShow: (Int) -> Unit, onClose: () -> Unit) {
     val cert = certificates[index]
     val step = { by: Int -> onShow((index + by + certificates.size) % certificates.size) }
@@ -99,11 +108,8 @@ private fun CertificateViewer(index: Int, onShow: (Int) -> Unit, onClose: () -> 
     Modal("viewer", "${cert.title} certificate", onClose, onKey = {
         if (it == "ArrowRight") step(1) else if (it == "ArrowLeft") step(-1)
     }) {
-        ViewerHead(cert.logo, cert.title, "${cert.issuer} · ${cert.date}", onClose) {
-            Div({ classes("v-nav") }) {
-                Btn("icon-btn", label = "Previous certificate", onClick = { step(-1) }) { Icons.Previous() }
-                Btn("icon-btn", label = "Next certificate", onClick = { step(1) }) { Icons.Next() }
-            }
+        ViewerHead(Logo(cert.logo), cert.title, "${cert.issuer} · ${cert.date}", onClose) {
+            StepButtons("certificate", step)
         }
         Div({ classes("v-body") }) {
             Div({ classes("v-doc") }) { CertificateImage(cert) }
@@ -144,7 +150,7 @@ private fun LetterViewer(onClose: () -> Unit) {
     var language by remember { mutableStateOf(0) }
 
     Modal("viewer", "Letter of recommendation", onClose) {
-        ViewerHead("masterbek.png", "Letter of recommendation", Letter.SUBTITLE, onClose) {
+        ViewerHead(Logo("masterbek.png"), "Letter of recommendation", Letter.SUBTITLE, onClose) {
             Div({ classes("langs"); attr("role", "group"); attr("aria-label", "Letter language") }) {
                 Letter.scans.forEachIndexed { index, (label, _) ->
                     Btn(pressed = index == language, onClick = { language = index }) { Text(label) }
@@ -155,6 +161,28 @@ private fun LetterViewer(onClose: () -> Unit) {
             Div({ classes("v-doc") }) {
                 val (label, file) = Letter.scans[language]
                 Img(image(file), "Letter of recommendation from MASTERBEK LLC, in $label") { classes("letter") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScreenshotViewer(project: ProjectPage, index: Int, onShow: (Int) -> Unit, onClose: () -> Unit) {
+    val shot = project.shots[index]
+    val step = { by: Int -> onShow((index + by + project.shots.size) % project.shots.size) }
+
+    Modal("viewer", "${project.title} screenshots", onClose, onKey = {
+        if (it == "ArrowRight") step(1) else if (it == "ArrowLeft") step(-1)
+    }) {
+        ViewerHead(
+            project.logo, "${project.title}: ${shot.caption}",
+            "Screenshot ${index + 1} of ${project.shots.size}, from the GitHub repository", onClose,
+        ) { StepButtons("screenshot", step) }
+        Div({ classes("v-body") }) {
+            Div({ classes("v-doc") }) {
+                Img(image(shot.image), "${project.title} screenshot, ${shot.caption}") {
+                    classes(if (shot.wide) "tablet" else "handset")
+                }
             }
         }
     }

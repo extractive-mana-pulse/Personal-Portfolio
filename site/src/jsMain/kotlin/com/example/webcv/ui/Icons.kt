@@ -61,6 +61,21 @@ object Icons {
     fun Plus() = Stroke(20, 2.4, """<path d="M12 5v14M5 12h14"/>""")
 
     @Composable
+    fun Play() = Svg("""width="22" height="22" viewBox="0 0 24 24" fill="currentColor"""", """<path d="M8 5.5v13l11-6.5z"/>""")
+
+    @Composable
+    fun Send() = Svg("""width="16" height="16" viewBox="0 0 24 24" fill="currentColor"""", """<path d="M3 20l18-8L3 4v6l12 2-12 2z"/>""")
+
+    @Composable
+    fun History() = Stroke(18, 2.0, """<path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>""")
+
+    @Composable
+    fun Scan() = Stroke(22, 2.0, """<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>""")
+
+    @Composable
+    fun Create() = Stroke(18, 2.0, """<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>""")
+
+    @Composable
     fun Search() = Stroke(13, 2.6, """<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>""")
 
     @Composable

@@ -82,7 +82,7 @@ fun About() {
         Div({ classes("about-copy") }) {
             H2 { Text("About me") }
             P({ classes("lead") }) {
-                Text("I'm a Kotlin Multiplatform developer and mobile engineering educator. I build scalable apps with modern architecture, review production code, and teach real-world development at two universities in Tashkent.")
+                Text("Senior cross-platform engineer specializing in Kotlin Multiplatform (KMP). I build scalable, high-quality mobile apps with modern architecture, ship them to production, review code, and teach real-world development at two universities in Tashkent. I want to bring new ideas to mobile engineering and use them on problems that matter.")
             }
             P { Text("I care about the parts users never see: offline-first data, clean module boundaries and code that a team can keep changing for years.") }
             Tag("dl") {

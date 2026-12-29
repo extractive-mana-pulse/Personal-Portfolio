@@ -3,7 +3,9 @@ package com.example.webcv.components
 import androidx.compose.runtime.Composable
 import com.example.webcv.data.Link
 import com.example.webcv.data.Logo
+import com.example.webcv.data.ProjectPage
 import com.example.webcv.data.Section
+import com.varabyte.kobweb.core.rememberPageContext
 import com.varabyte.kobweb.navigation.BasePath
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -78,7 +80,7 @@ fun Btn(
     }, content)
 }
 
-/** A link to a section of this page: scrolls smoothly and keeps the URL shareable. */
+/** A link to a section of the home page: scrolls there when it is open, and goes there from other pages. */
 @Composable
 fun SectionLink(
     section: Section,
@@ -86,14 +88,39 @@ fun SectionLink(
     onNavigate: () -> Unit = {},
     content: ContentBuilder<HTMLAnchorElement>,
 ) {
-    A("#${section.id}", {
+    val router = rememberPageContext().router
+    InternalLink("/#${section.id}", *classes, onNavigate = {
+        onNavigate()
+        if (document.getElementById(section.id) != null) scrollToId(section.id) else router.navigateTo("/#${section.id}")
+    }, content = content)
+}
+
+/** A link to a project's page. */
+@Composable
+fun ProjectLink(project: ProjectPage, vararg classes: String, content: ContentBuilder<HTMLAnchorElement>) {
+    val router = rememberPageContext().router
+    InternalLink(project.path, *classes, onNavigate = {
+        // Leaving the home page: have the Back button return to the projects, not to wherever the page opened.
+        if (document.getElementById(Section.Projects.id) != null) replaceFragment(Section.Projects.id)
+        router.navigateTo(project.path)
+    }, content = content)
+}
+
+/** A real address, so it can be copied or opened in a new tab, that is followed without a page load. */
+@Composable
+fun InternalLink(
+    path: String,
+    vararg classes: String,
+    onNavigate: () -> Unit,
+    content: ContentBuilder<HTMLAnchorElement>,
+) {
+    A(BasePath.prependTo(path), {
         classes(*classes)
         onClick {
             // Let the browser own anything that is not a plain left click.
             if (it.ctrlKey || it.metaKey || it.shiftKey || it.altKey) return@onClick
             it.preventDefault()
             onNavigate()
-            scrollToId(section.id)
         }
     }, content)
 }
@@ -101,5 +128,13 @@ fun SectionLink(
 /** Scrolls to an element; the page's CSS decides whether that is smooth. */
 fun scrollToId(id: String) {
     document.getElementById(id)?.scrollIntoView()
-    window.history.replaceState(window.history.state, "", "#$id")
+    replaceFragment(id)
+}
+
+private fun replaceFragment(id: String) = window.history.replaceState(window.history.state, "", "#$id")
+
+fun copyToClipboard(text: String, onCopied: () -> Unit) {
+    val clipboard = window.navigator.asDynamic().clipboard
+    // Undefined outside a secure context.
+    if (clipboard != null) clipboard.writeText(text).then({ _: dynamic -> onCopied() }, { _: dynamic -> })
 }

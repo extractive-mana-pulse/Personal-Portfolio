@@ -75,7 +75,7 @@ private fun Code(platform: Platform) {
 private fun Token(kind: String, text: String) = Span({ classes(kind) }) { Text(text) }
 
 @Composable
-private fun StatusBar() = Div({ classes("status") }) {
+internal fun StatusBar() = Div({ classes("status") }) {
     Span { Text("18:24") }
     Span({ classes("cam") })
     Span({ classes("sig") }) {
